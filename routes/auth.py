@@ -132,20 +132,20 @@ def forgot_password():
 
         if not email or not new_password or not confirm_password:
             flash("All fields are required.", "error")
-            return render_template("forgot_password.html", email=email)
+            return render_template("login.html", show_forgot=True, forgot_email=email)
 
         if len(new_password) < 6:
             flash("New password must be at least 6 characters.", "error")
-            return render_template("forgot_password.html", email=email)
+            return render_template("login.html", show_forgot=True, forgot_email=email)
 
         if new_password != confirm_password:
             flash("Passwords do not match.", "error")
-            return render_template("forgot_password.html", email=email)
+            return render_template("login.html", show_forgot=True, forgot_email=email)
 
         user = query_one("SELECT id, email FROM users WHERE LOWER(email) = %s", (email,))
         if not user:
             flash("No account found with that email address.", "error")
-            return render_template("forgot_password.html", email=email)
+            return render_template("login.html", show_forgot=True, forgot_email=email)
 
         password_hash = _hash_password(new_password)
         execute(
@@ -157,7 +157,7 @@ def forgot_password():
         flash("Password updated successfully. You can now sign in with your new password.", "success")
         return redirect(url_for("auth.login"))
 
-    return render_template("forgot_password.html", email="")
+    return render_template("login.html", show_forgot=True, forgot_email="")
 
 
 @auth_bp.route("/logout")
