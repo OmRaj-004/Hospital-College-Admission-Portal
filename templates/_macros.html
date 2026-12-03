@@ -1,0 +1,67 @@
+{# Reusable Unslop Design System Macros #}
+
+{% macro status_badge(status) %}
+  {% set s = (status or 'pending')|lower %}
+  {% if s in ('approved', 'verified', 'selected', 'admitted', 'final') %}
+    {% set cls = 'bg-teal-50 text-teal-800 border-teal-200' %}
+    {% set icon = 'check-circle-2' %}
+  {% elif s in ('rejected',) %}
+    {% set cls = 'bg-red-50 text-red-800 border-red-200' %}
+    {% set icon = 'x-circle' %}
+  {% elif s in ('pending', 'under_verification', 'waiting', 'provisional', 're_upload_requested') %}
+    {% set cls = 'bg-amber-50 text-amber-800 border-amber-200' %}
+    {% set icon = 'clock' %}
+  {% elif s in ('submitted',) %}
+    {% set cls = 'bg-blue-50 text-blue-800 border-blue-200' %}
+    {% set icon = 'send' %}
+  {% else %}
+    {% set cls = 'bg-slate-100 text-slate-700 border-slate-200' %}
+    {% set icon = 'file-text' %}
+  {% endif %}
+  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium {{ cls }}">
+    <i data-lucide="{{ icon }}" class="w-3.5 h-3.5 shrink-0" aria-hidden="true"></i>
+    <span>{{ s.replace('_', ' ').title() }}</span>
+  </span>
+{% endmacro %}
+
+{% macro empty_state(icon, title, description, action_url=None, action_label=None) %}
+  <div class="py-12 px-6 text-center">
+    <div class="w-11 h-11 mx-auto mb-3 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-slate-500">
+      <i data-lucide="{{ icon }}" class="w-5 h-5" aria-hidden="true"></i>
+    </div>
+    <h4 class="text-sm font-semibold text-slate-900">{{ title }}</h4>
+    <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">{{ description }}</p>
+    {% if action_url and action_label %}
+    <a href="{{ action_url }}"
+       class="inline-flex items-center gap-2 mt-4 px-4 py-2 bg-[#0F2942] hover:bg-[#163A5C] text-white text-sm font-medium rounded-lg transition">
+      <span>{{ action_label }}</span>
+    </a>
+    {% endif %}
+  </div>
+{% endmacro %}
+
+{% macro stat_card(label, value, icon, tone='navy', hint=None) %}
+  {% if tone == 'teal' %}
+    {% set icon_cls = 'bg-teal-50 text-teal-700 border-teal-200' %}
+  {% elif tone == 'amber' %}
+    {% set icon_cls = 'bg-amber-50 text-amber-700 border-amber-200' %}
+  {% elif tone == 'red' %}
+    {% set icon_cls = 'bg-red-50 text-red-700 border-red-200' %}
+  {% elif tone == 'blue' %}
+    {% set icon_cls = 'bg-blue-50 text-blue-700 border-blue-200' %}
+  {% else %}
+    {% set icon_cls = 'bg-slate-100 text-[#0F2942] border-slate-200' %}
+  {% endif %}
+  <div class="bg-white p-5 rounded-lg border border-slate-200 flex items-start justify-between gap-4">
+    <div>
+      <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">{{ label }}</p>
+      <p class="text-2xl font-bold text-slate-900 mt-1.5 tabular-nums">{{ value }}</p>
+      {% if hint %}
+      <p class="text-xs text-slate-500 mt-1">{{ hint }}</p>
+      {% endif %}
+    </div>
+    <div class="w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 {{ icon_cls }}">
+      <i data-lucide="{{ icon }}" class="w-5 h-5" aria-hidden="true"></i>
+    </div>
+  </div>
+{% endmacro %}

@@ -1,76 +1,84 @@
 {% extends "base.html" %}
-{% block title %}Document Verification — Admission Portal{% endblock %}
+{% from "_macros.html" import status_badge, empty_state %}
+{% block title %}Document Verification — Hospital College Admission Portal{% endblock %}
 {% block content %}
 <div class="space-y-6">
-  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
     <div>
-      <h2 class="text-2xl font-bold text-slate-900">Document Verification</h2>
-      <p class="text-sm text-slate-600">Review uploaded applicant documents and approve, reject, or request re-upload.</p>
+      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Document Verification Queue</h2>
+      <p class="text-sm text-slate-600 mt-0.5">Review uploaded applicant documents and approve, reject, or request re-uploads.</p>
     </div>
-    <div class="flex items-center gap-2 text-sm">
+    <div class="flex flex-wrap items-center gap-1.5 text-xs">
       {% for st in ['pending', 'approved', 'rejected', 're_upload_requested', 'all'] %}
       <a href="{{ url_for('admin.document_verification', status=st) }}"
-         class="px-3 py-1.5 rounded-lg border {% if status_filter == st %}bg-blue-600 text-white border-blue-600{% else %}bg-white text-slate-700 border-slate-300{% endif %}">
+         class="px-3 py-1.5 rounded-lg border font-medium transition
+         {% if status_filter == st %}bg-[#0F2942] text-white border-[#0F2942]{% else %}bg-white text-slate-700 border-slate-300 hover:bg-slate-50{% endif %}">
         {{ st.replace('_', ' ').title() }}
       </a>
       {% endfor %}
     </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+    {% if documents %}
     <div class="overflow-x-auto">
       <table class="w-full text-sm text-left">
-        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
           <tr>
-            <th class="px-5 py-3">Applicant</th>
-            <th class="px-5 py-3">Course</th>
-            <th class="px-5 py-3">Document</th>
-            <th class="px-5 py-3">Status</th>
-            <th class="px-5 py-3">Review</th>
+            <th class="px-5 py-3 font-semibold">Applicant</th>
+            <th class="px-5 py-3 font-semibold">Program</th>
+            <th class="px-5 py-3 font-semibold">Document</th>
+            <th class="px-5 py-3 font-semibold">Status</th>
+            <th class="px-5 py-3 font-semibold">Verification Action</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-200">
           {% for doc in documents %}
-          <tr>
-            <td class="px-5 py-3">
-              <div class="font-medium text-slate-900">{{ doc.applicant_name }}</div>
-              <div class="text-xs text-slate-500">App #{{ doc.application_id }} • {{ doc.applicant_email }}</div>
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="px-5 py-4">
+              <div class="font-semibold text-slate-900">{{ doc.applicant_name }}</div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                <a href="{{ url_for('applicant.application_detail', app_id=doc.application_id) }}" class="text-[#1D4ED8] hover:underline tabular-nums">
+                  App #{{ doc.application_id }}
+                </a>
+                • {{ doc.applicant_email }}
+              </div>
             </td>
-            <td class="px-5 py-3">{{ doc.course_name }}</td>
-            <td class="px-5 py-3">
-              <div class="font-medium">{{ doc.document_type.replace('_', ' ').title() }}</div>
-              <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}" class="text-xs text-blue-600 hover:underline">
-                {{ doc.original_filename }}
+            <td class="px-5 py-4 text-slate-700">{{ doc.course_name }}</td>
+            <td class="px-5 py-4">
+              <div class="font-medium text-slate-900">{{ doc.document_type.replace('_', ' ').title() }}</div>
+              <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}"
+                 class="inline-flex items-center gap-1 text-xs text-[#1D4ED8] hover:underline mt-0.5">
+                <i data-lucide="download" class="w-3.5 h-3.5" aria-hidden="true"></i>
+                <span>{{ doc.original_filename }}</span>
               </a>
             </td>
-            <td class="px-5 py-3">
-              <span class="px-2 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
-                {{ doc.verification_status.replace('_', ' ').title() }}
-              </span>
-            </td>
-            <td class="px-5 py-3">
-              <form method="POST" action="{{ url_for('documents.verify_document', doc_id=doc.id) }}" class="flex flex-wrap items-center gap-2">
+            <td class="px-5 py-4">{{ status_badge(doc.verification_status) }}</td>
+            <td class="px-5 py-4">
+              <form method="POST" action="{{ url_for('documents.verify_document', doc_id=doc.id) }}" class="space-y-2 max-w-xs">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
                 <input type="hidden" name="next" value="{{ url_for('admin.document_verification', status=status_filter) }}" />
-                <input type="text" name="rejection_reason" placeholder="Reason (if rejected)"
+                <input type="text" name="rejection_reason" placeholder="Reason (required for reject / re-upload)"
                        value="{{ doc.rejection_reason or '' }}"
-                       class="px-2 py-1 border border-slate-300 rounded text-xs w-40" />
-                <button type="submit" name="verification_status" value="approved"
-                        class="px-2.5 py-1 bg-emerald-600 text-white rounded text-xs">Approve</button>
-                <button type="submit" name="verification_status" value="rejected"
-                        class="px-2.5 py-1 bg-red-600 text-white rounded text-xs">Reject</button>
-                <button type="submit" name="verification_status" value="re_upload_requested"
-                        class="px-2.5 py-1 bg-amber-600 text-white rounded text-xs">Re-upload</button>
+                       class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs focus:ring-2 focus:ring-blue-600 outline-none" />
+                <div class="flex flex-wrap gap-1.5">
+                  <button type="submit" name="verification_status" value="approved"
+                          class="px-2.5 py-1 bg-teal-700 hover:bg-teal-800 text-white rounded text-xs font-medium">Approve</button>
+                  <button type="submit" name="verification_status" value="rejected"
+                          class="px-2.5 py-1 bg-red-600 hover:bg-red-700 text-white rounded text-xs font-medium">Reject</button>
+                  <button type="submit" name="verification_status" value="re_upload_requested"
+                          class="px-2.5 py-1 bg-amber-600 hover:bg-amber-700 text-white rounded text-xs font-medium">Re-upload</button>
+                </div>
               </form>
             </td>
-          </tr>
-          {% else %}
-          <tr>
-            <td colspan="5" class="px-5 py-8 text-center text-slate-500">No documents in this queue.</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+    {% else %}
+      {{ empty_state('file-check', 'No documents in this queue', 'There are currently no documents matching the selected verification filter.') }}
+    {% endif %}
   </div>
 </div>
 {% endblock %}

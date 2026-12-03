@@ -8,6 +8,8 @@ class Config:
     """Application configuration loaded from environment variables."""
 
     SECRET_KEY = os.getenv("SECRET_KEY", "dev_fallback_secret_change_in_prod")
+    SESSION_COOKIE_HTTPONLY = True
+    SESSION_COOKIE_SAMESITE = "Lax"
     PORT = int(os.getenv("PORT", 5000))
     DEBUG = os.getenv("FLASK_ENV", "development") == "development"
 

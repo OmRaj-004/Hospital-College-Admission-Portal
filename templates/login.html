@@ -1,83 +1,104 @@
 {% extends "base.html" %}
-{% block title %}Sign In — Admission Portal{% endblock %}
+{% block title %}Sign In — Hospital College Admission Portal{% endblock %}
 {% block auth_content %}
-<div class="w-full max-w-md bg-white rounded-2xl border border-slate-200 shadow-sm p-8">
-  <div class="flex items-center gap-3 mb-6">
-    <div class="w-10 h-10 rounded-xl bg-blue-600 flex items-center justify-center">
-      <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+<div class="w-full max-w-md bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
+  <!-- Institutional Header Bar -->
+  <div class="bg-[#0F2942] px-7 py-5 text-white flex items-center gap-3.5">
+    <div class="w-10 h-10 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center shrink-0">
+      <i data-lucide="graduation-cap" class="w-5 h-5 text-white" aria-hidden="true"></i>
     </div>
     <div>
-      <h1 id="auth-title" class="text-xl font-bold text-slate-900">
-        {{ 'Reset Password' if show_forgot else 'Sign In' }}
+      <h1 id="auth-title" class="text-lg font-bold tracking-tight">
+        {{ 'Reset Password' if show_forgot else 'Sign In to Portal' }}
       </h1>
-      <p id="auth-subtitle" class="text-sm text-slate-500">
-        {{ 'Demo mode — instant password update' if show_forgot else 'Hospital College Admission Portal' }}
+      <p id="auth-subtitle" class="text-xs text-slate-300">
+        {{ 'Demo mode — instant password update' if show_forgot else 'Hospital College Office of Admissions' }}
       </p>
     </div>
   </div>
 
-  <!-- Sign In Form -->
-  <form id="login-form" method="POST" action="{{ url_for('auth.login') }}" class="space-y-4 {% if show_forgot %}hidden{% endif %}">
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
-      <input type="email" name="email" required
-             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="you@example.com" />
-    </div>
-    <div>
-      <div class="flex items-center justify-between mb-1">
-        <label class="block text-sm font-medium text-slate-700">Password</label>
-        <button type="button" id="show-forgot-btn" class="text-xs text-blue-600 hover:underline font-medium">
-          Forgot password?
-        </button>
+  <div class="p-7">
+    <!-- Sign In Form -->
+    <form id="login-form" method="POST" action="{{ url_for('auth.login') }}" class="space-y-4 {% if show_forgot %}hidden{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div>
+        <label for="login-email" class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+        <input id="login-email" type="email" name="email" required autocomplete="email"
+               class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+               placeholder="you@example.com" />
       </div>
-      <input type="password" name="password" required
-             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="••••••••" />
-    </div>
-    <button type="submit"
-            class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition">
-      Sign In
-    </button>
-  </form>
+      <div>
+        <div class="flex items-center justify-between mb-1">
+          <label for="login-password" class="block text-sm font-medium text-slate-700">Password</label>
+          <button type="button" id="show-forgot-btn" aria-controls="forgot-form" aria-expanded="false"
+                  class="text-xs text-[#1D4ED8] hover:underline font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 rounded">
+            Forgot password?
+          </button>
+        </div>
+        <div class="relative">
+          <input id="login-password" type="password" name="password" required autocomplete="current-password"
+                 class="w-full px-3.5 py-2.5 pr-10 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+                 placeholder="Enter your password" />
+          <button type="button" data-toggle-password="login-password" aria-label="Show password"
+                  class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <button type="submit"
+              class="w-full py-2.5 bg-[#0F2942] hover:bg-[#163A5C] text-white text-sm font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-blue-600">
+        Sign In
+      </button>
+    </form>
 
-  <!-- In-place Forgot Password Form (Demo) -->
-  <form id="forgot-form" method="POST" action="{{ url_for('auth.forgot_password') }}" class="space-y-4 {% if not show_forgot %}hidden{% endif %}">
-    <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
-      Demo mode: Password is updated directly without email confirmation. Email verification will be enabled in a future update.
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Account Email Address</label>
-      <input type="email" name="email" value="{{ forgot_email or '' }}" required
-             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="you@example.com" />
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">New Password</label>
-      <input type="password" name="new_password" required minlength="6"
-             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="Minimum 6 characters" />
-    </div>
-    <div>
-      <label class="block text-sm font-medium text-slate-700 mb-1">Confirm New Password</label>
-      <input type="password" name="confirm_password" required minlength="6"
-             class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none"
-             placeholder="Re-enter new password" />
-    </div>
-    <button type="submit"
-            class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition">
-      Update Password
-    </button>
-    <button type="button" id="back-to-login-btn"
-            class="w-full py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium rounded-lg transition">
-      Back to Sign In
-    </button>
-  </form>
+    <!-- In-place Forgot Password Form (Demo) -->
+    <form id="forgot-form" method="POST" action="{{ url_for('auth.forgot_password') }}" class="space-y-4 {% if not show_forgot %}hidden{% endif %}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+      <div class="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-700" aria-hidden="true"></i>
+        <span>Demo mode: Password is updated directly without email confirmation. Email verification will be enabled in a future update.</span>
+      </div>
+      <div>
+        <label for="forgot-email" class="block text-sm font-medium text-slate-700 mb-1">Account Email Address</label>
+        <input id="forgot-email" type="email" name="email" value="{{ forgot_email or '' }}" required autocomplete="email"
+               class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+               placeholder="you@example.com" />
+      </div>
+      <div>
+        <label for="forgot-new-password" class="block text-sm font-medium text-slate-700 mb-1">New Password</label>
+        <div class="relative">
+          <input id="forgot-new-password" type="password" name="new_password" required minlength="6" autocomplete="new-password"
+                 class="w-full px-3.5 py-2.5 pr-10 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+                 placeholder="Minimum 6 characters" />
+          <button type="button" data-toggle-password="forgot-new-password" aria-label="Show password"
+                  class="absolute inset-y-0 right-0 px-3 flex items-center text-slate-400 hover:text-slate-600">
+            <i data-lucide="eye" class="w-4 h-4" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+      <div>
+        <label for="forgot-confirm-password" class="block text-sm font-medium text-slate-700 mb-1">Confirm New Password</label>
+        <input id="forgot-confirm-password" type="password" name="confirm_password" required minlength="6" autocomplete="new-password"
+               class="w-full px-3.5 py-2.5 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none"
+               placeholder="Re-enter new password" />
+      </div>
+      <button type="submit"
+              class="w-full py-2.5 bg-[#0F2942] hover:bg-[#163A5C] text-white text-sm font-semibold rounded-lg transition focus:outline-none focus:ring-2 focus:ring-blue-600">
+        Update Password
+      </button>
+      <button type="button" id="back-to-login-btn"
+              class="w-full py-2 border border-slate-300 text-slate-700 hover:bg-slate-50 text-sm font-medium rounded-lg transition">
+        Back to Sign In
+      </button>
+    </form>
 
-  <p class="mt-6 text-center text-sm text-slate-600">
-    New applicant?
-    <a href="{{ url_for('auth.register') }}" class="text-blue-600 hover:underline font-medium">Create an account</a>
-  </p>
+    <div class="mt-6 pt-5 border-t border-slate-200 flex items-center justify-between text-xs text-slate-600">
+      <span>New applicant?</span>
+      <a href="{{ url_for('auth.register') }}" class="text-[#1D4ED8] hover:underline font-semibold">
+        Create an applicant account →
+      </a>
+    </div>
+  </div>
 </div>
 {% endblock %}
 
@@ -94,8 +115,10 @@
     showForgotBtn.addEventListener('click', () => {
       loginForm.classList.add('hidden');
       forgotForm.classList.remove('hidden');
+      showForgotBtn.setAttribute('aria-expanded', 'true');
       authTitle.textContent = 'Reset Password';
       authSubtitle.textContent = 'Demo mode — instant password update';
+      document.getElementById('forgot-email').focus();
     });
   }
 
@@ -103,9 +126,21 @@
     backToLoginBtn.addEventListener('click', () => {
       forgotForm.classList.add('hidden');
       loginForm.classList.remove('hidden');
-      authTitle.textContent = 'Sign In';
-      authSubtitle.textContent = 'Hospital College Admission Portal';
+      if (showForgotBtn) showForgotBtn.setAttribute('aria-expanded', 'false');
+      authTitle.textContent = 'Sign In to Portal';
+      authSubtitle.textContent = 'Hospital College Office of Admissions';
+      document.getElementById('login-email').focus();
     });
   }
+
+  document.querySelectorAll('[data-toggle-password]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.togglePassword);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+    });
+  });
 </script>
 {% endblock %}

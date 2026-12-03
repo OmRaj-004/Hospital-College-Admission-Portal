@@ -4,126 +4,217 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{% block title %}Hospital College Admission Portal{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              DEFAULT: '#0F2942',
+              light: '#163A5C',
+              dark: '#0A1C2E',
+            },
+          },
+        },
+      },
+    };
+  </script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    :root {
+      --brand-navy: #0F2942;
+      --brand-cobalt: #1D4ED8;
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border-subtle: #E2E8F0;
+    }
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+  </style>
 </head>
-<body class="bg-slate-50 text-slate-800 min-h-screen">
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <a href="#main-content" class="sr-only focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:z-50 focus:px-4 focus:py-2 focus:bg-[#0F2942] focus:text-white focus:rounded-lg">
+    Skip to main content
+  </a>
+
   {% if current_user %}
-  <div class="min-h-screen flex flex-col md:flex-row">
-    <!-- Sidebar -->
-    <aside class="w-full md:w-64 bg-slate-900 text-slate-100 flex flex-col shrink-0">
-      <div class="p-5 border-b border-slate-800 flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-blue-600 flex items-center justify-center">
-          <i data-lucide="graduation-cap" class="w-5 h-5 text-white"></i>
+  <div class="min-h-screen flex flex-col lg:flex-row">
+    <!-- Mobile Top Bar -->
+    <header class="lg:hidden bg-[#0F2942] text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-white/10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center">
+          <i data-lucide="graduation-cap" class="w-4 h-4 text-white" aria-hidden="true"></i>
         </div>
         <div>
-          <h1 class="font-bold text-sm leading-tight">Admission Portal</h1>
-          <p class="text-xs text-slate-400">Hospital College</p>
+          <p class="font-semibold text-sm leading-tight">Hospital College</p>
+          <p class="text-[11px] text-slate-300 leading-tight">Admission Portal</p>
         </div>
       </div>
+      <button type="button" id="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false"
+              class="p-2 rounded-lg hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-white/40">
+        <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+      </button>
+    </header>
 
-      <nav class="flex-1 p-4 space-y-1 text-sm">
+    <!-- Mobile Backdrop -->
+    <div id="sidebar-backdrop" class="hidden fixed inset-0 bg-slate-900/50 z-30 lg:hidden"></div>
+
+    <!-- Institutional Sidebar -->
+    <aside id="app-sidebar"
+           class="fixed inset-y-0 left-0 z-40 w-64 bg-[#0F2942] text-slate-100 flex flex-col shrink-0 transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200 ease-out">
+      <div class="p-5 border-b border-white/10 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-white/10 border border-white/20 flex items-center justify-center">
+            <i data-lucide="graduation-cap" class="w-5 h-5 text-white" aria-hidden="true"></i>
+          </div>
+          <div>
+            <h1 class="font-bold text-sm tracking-tight text-white">Hospital College</h1>
+            <p class="text-xs text-slate-300">Admission Portal</p>
+          </div>
+        </div>
+        <button type="button" id="mobile-nav-close" aria-label="Close navigation menu"
+                class="lg:hidden p-1.5 rounded-lg hover:bg-white/10 text-slate-300">
+          <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <nav aria-label="Primary Navigation" class="flex-1 p-3.5 space-y-1 text-sm overflow-y-auto">
         <a href="{{ url_for('applicant.dashboard') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'applicant.dashboard' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'applicant.dashboard' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Dashboard</span>
         </a>
 
         {% if current_user.role == 'applicant' %}
+        <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Admissions
+        </div>
         <a href="{{ url_for('applicant.apply') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'applicant.apply' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="file-plus" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'applicant.apply' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="file-plus" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Apply Now</span>
         </a>
         <a href="{{ url_for('applicant.my_applications') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'applicant.my_applications' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="folder-open" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint in ('applicant.my_applications', 'applicant.application_detail') %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="folder-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>My Applications</span>
         </a>
         {% endif %}
 
         {% if current_user.role in ('admin', 'verification_staff') %}
-        <div class="pt-3 pb-1 px-3 text-xs font-semibold uppercase tracking-wider text-slate-400">
-          Administration
+        <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Admissions Operations
         </div>
         <a href="{{ url_for('admin.applications') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'admin.applications' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="users" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'admin.applications' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="users" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>All Applications</span>
         </a>
         <a href="{{ url_for('admin.document_verification') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'admin.document_verification' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="file-check" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'admin.document_verification' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="file-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Document Verification</span>
         </a>
         <a href="{{ url_for('admin.merit') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'admin.merit' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="award" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'admin.merit' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="award" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Merit Lists</span>
         </a>
         {% endif %}
 
         {% if current_user.role == 'admin' %}
+        <div class="pt-4 pb-1 px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+          Administration
+        </div>
         <a href="{{ url_for('admin.courses') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'admin.courses' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="book-open" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'admin.courses' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="book-open" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Manage Courses</span>
         </a>
         <a href="{{ url_for('admin.audit_logs') }}"
-           class="flex items-center gap-3 px-3 py-2.5 rounded-lg hover:bg-slate-800 transition {% if request.endpoint == 'admin.audit_logs' %}bg-blue-600 text-white{% endif %}">
-          <i data-lucide="shield-check" class="w-4 h-4"></i>
+           class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition focus:outline-none focus:ring-2 focus:ring-white/30 {% if request.endpoint == 'admin.audit_logs' %}bg-white text-[#0F2942] font-semibold{% else %}text-slate-200 hover:bg-white/10{% endif %}">
+          <i data-lucide="shield-check" class="w-4 h-4 shrink-0" aria-hidden="true"></i>
           <span>Audit Logs</span>
         </a>
         {% endif %}
       </nav>
 
-      <div class="p-4 border-t border-slate-800">
+      <div class="p-4 border-t border-white/10 bg-[#0A1C2E]">
         <div class="mb-3">
-          <p class="text-sm font-medium truncate">{{ current_user.name }}</p>
-          <p class="text-xs text-slate-400 truncate">{{ current_user.email }}</p>
-          <span class="inline-block mt-1 px-2 py-0.5 text-[11px] rounded bg-slate-800 text-blue-300 uppercase">
+          <p class="text-sm font-medium text-white truncate">{{ current_user.name }}</p>
+          <p class="text-xs text-slate-300 truncate">{{ current_user.email }}</p>
+          <span class="inline-block mt-1.5 px-2 py-0.5 text-[11px] font-medium rounded bg-white/10 text-slate-200 uppercase tracking-wide">
             {{ current_user.role.replace('_', ' ') }}
           </span>
         </div>
         <a href="{{ url_for('auth.logout') }}"
-           class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-600 text-xs font-medium transition">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
+           class="flex items-center justify-center gap-2 w-full px-3 py-2 rounded-lg bg-white/10 hover:bg-red-600 text-xs font-medium text-white transition focus:outline-none focus:ring-2 focus:ring-white/40">
+          <i data-lucide="log-out" class="w-4 h-4" aria-hidden="true"></i>
           <span>Sign Out</span>
         </a>
       </div>
     </aside>
 
     <!-- Main Content -->
-    <main class="flex-1 p-6 md:p-8 overflow-y-auto">
-      {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-          <div class="space-y-2 mb-6">
-            {% for category, message in messages %}
-              <div class="px-4 py-3 rounded-lg border text-sm flex items-center justify-between
-                {% if category == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
-                {% elif category == 'error' %}bg-red-50 border-red-200 text-red-800
-                {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
-                <span>{{ message }}</span>
-              </div>
-            {% endfor %}
-          </div>
-        {% endif %}
-      {% endwith %}
+    <div class="flex-1 flex flex-col min-w-0">
+      <main id="main-content" class="flex-1 p-5 sm:p-6 lg:p-8 max-w-7xl w-full mx-auto">
+        {% block breadcrumbs %}{% endblock %}
 
-      {% block content %}{% endblock %}
-    </main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            <div class="space-y-2 mb-6" role="status" aria-live="polite">
+              {% for category, message in messages %}
+                <div class="px-4 py-3 rounded-lg border text-sm flex items-center justify-between gap-3
+                  {% if category == 'success' %}bg-teal-50 border-teal-200 text-teal-900
+                  {% elif category == 'error' %}bg-red-50 border-red-200 text-red-900
+                  {% else %}bg-blue-50 border-blue-200 text-blue-900{% endif %}">
+                  <div class="flex items-center gap-2.5">
+                    <i data-lucide="{% if category == 'success' %}check-circle-2{% elif category == 'error' %}alert-circle{% else %}info{% endif %}"
+                       class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                    <span>{{ message }}</span>
+                  </div>
+                  <button type="button" onclick="this.parentElement.remove()" aria-label="Dismiss notification"
+                          class="p-1 rounded hover:bg-black/5">
+                    <i data-lucide="x" class="w-4 h-4" aria-hidden="true"></i>
+                  </button>
+                </div>
+              {% endfor %}
+            </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="border-t border-slate-200 bg-white px-6 py-4 text-xs text-slate-500 flex flex-col sm:flex-row items-center justify-between gap-2">
+        <span>Hospital College Admission Portal • Institutional Admissions System</span>
+        <span>All admission actions are logged for transparency and auditability.</span>
+      </footer>
+    </div>
   </div>
   {% else %}
-    <div class="min-h-screen flex flex-col justify-center items-center p-4">
+    <div class="min-h-screen flex flex-col justify-center items-center p-4 bg-slate-50">
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-          <div class="w-full max-w-md space-y-2 mb-4">
+          <div class="w-full max-w-md space-y-2 mb-4" role="status" aria-live="polite">
             {% for category, message in messages %}
-              <div class="px-4 py-3 rounded-lg border text-sm
-                {% if category == 'success' %}bg-emerald-50 border-emerald-200 text-emerald-800
-                {% elif category == 'error' %}bg-red-50 border-red-200 text-red-800
-                {% else %}bg-blue-50 border-blue-200 text-blue-800{% endif %}">
-                {{ message }}
+              <div class="px-4 py-3 rounded-lg border text-sm flex items-center gap-2.5
+                {% if category == 'success' %}bg-teal-50 border-teal-200 text-teal-900
+                {% elif category == 'error' %}bg-red-50 border-red-200 text-red-900
+                {% else %}bg-blue-50 border-blue-200 text-blue-900{% endif %}">
+                <i data-lucide="{% if category == 'success' %}check-circle-2{% elif category == 'error' %}alert-circle{% else %}info{% endif %}"
+                   class="w-4 h-4 shrink-0" aria-hidden="true"></i>
+                <span>{{ message }}</span>
               </div>
             {% endfor %}
           </div>
@@ -133,9 +224,86 @@
     </div>
   {% endif %}
 
+  <!-- Global Accessible Confirmation Modal -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="bg-white rounded-xl border border-slate-200 max-w-md w-full p-6 shadow-lg space-y-4">
+      <div class="flex items-start gap-3">
+        <div id="confirm-modal-icon" class="w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5" aria-hidden="true"></i>
+        </div>
+        <div>
+          <h3 id="confirm-modal-title" class="text-base font-semibold text-slate-900">Confirm Action</h3>
+          <p id="confirm-modal-message" class="text-sm text-slate-600 mt-1"></p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button type="button" id="confirm-modal-cancel"
+                class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-slate-300">
+          Cancel
+        </button>
+        <button type="button" id="confirm-modal-submit"
+                class="px-4 py-2 rounded-lg text-sm font-medium text-white bg-[#0F2942] hover:bg-[#163A5C] focus:outline-none focus:ring-2 focus:ring-blue-500">
+          Confirm
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     if (window.lucide) {
       lucide.createIcons();
+    }
+
+    // Mobile navigation drawer
+    const sidebar = document.getElementById('app-sidebar');
+    const backdrop = document.getElementById('sidebar-backdrop');
+    const navToggle = document.getElementById('mobile-nav-toggle');
+    const navClose = document.getElementById('mobile-nav-close');
+
+    function setSidebarOpen(open) {
+      if (!sidebar || !backdrop) return;
+      sidebar.classList.toggle('-translate-x-full', !open);
+      backdrop.classList.toggle('hidden', !open);
+      if (navToggle) navToggle.setAttribute('aria-expanded', String(open));
+    }
+    if (navToggle) navToggle.addEventListener('click', () => setSidebarOpen(true));
+    if (navClose) navClose.addEventListener('click', () => setSidebarOpen(false));
+    if (backdrop) backdrop.addEventListener('click', () => setSidebarOpen(false));
+
+    // Global confirmation modal helper
+    let pendingConfirmForm = null;
+    const confirmModal = document.getElementById('confirm-modal');
+    const confirmTitle = document.getElementById('confirm-modal-title');
+    const confirmMsg = document.getElementById('confirm-modal-message');
+    const confirmSubmit = document.getElementById('confirm-modal-submit');
+    const confirmCancel = document.getElementById('confirm-modal-cancel');
+    const confirmIcon = document.getElementById('confirm-modal-icon');
+
+    window.openConfirmModal = function ({ title, message, confirmText = 'Confirm', danger = false, form }) {
+      pendingConfirmForm = form;
+      confirmTitle.textContent = title;
+      confirmMsg.textContent = message;
+      confirmSubmit.textContent = confirmText;
+      confirmSubmit.className = danger
+        ? 'px-4 py-2 rounded-lg text-sm font-medium text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500'
+        : 'px-4 py-2 rounded-lg text-sm font-medium text-white bg-[#0F2942] hover:bg-[#163A5C] focus:outline-none focus:ring-2 focus:ring-blue-500';
+      confirmIcon.className = danger
+        ? 'w-10 h-10 rounded-lg bg-red-50 border border-red-200 text-red-700 flex items-center justify-center shrink-0'
+        : 'w-10 h-10 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0';
+      confirmModal.classList.remove('hidden');
+      confirmCancel.focus();
+    };
+
+    if (confirmCancel) {
+      confirmCancel.addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        pendingConfirmForm = null;
+      });
+    }
+    if (confirmSubmit) {
+      confirmSubmit.addEventListener('click', () => {
+        if (pendingConfirmForm) pendingConfirmForm.submit();
+      });
     }
   </script>
   {% block scripts %}{% endblock %}

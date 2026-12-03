@@ -1,5 +1,7 @@
+import hmac
 import os
-from flask import Flask, session, render_template
+import secrets
+from flask import Flask, session, render_template, request, abort
 from config import Config
 from routes.auth import auth_bp
 from routes.applicant import applicant_bp
@@ -18,6 +20,21 @@ def create_app() -> Flask:
     app.register_blueprint(applicant_bp)
     app.register_blueprint(documents_bp)
     app.register_blueprint(admin_bp)
+
+    def generate_csrf_token() -> str:
+        if "_csrf_token" not in session:
+            session["_csrf_token"] = secrets.token_hex(32)
+        return session["_csrf_token"]
+
+    app.jinja_env.globals["csrf_token"] = generate_csrf_token
+
+    @app.before_request
+    def csrf_protect():
+        if request.method == "POST":
+            expected = session.get("_csrf_token")
+            submitted = request.form.get("csrf_token") or request.headers.get("X-CSRFToken")
+            if not expected or not submitted or not hmac.compare_digest(expected, submitted):
+                abort(400, description="Invalid or missing CSRF token. Please refresh and try again.")
 
     @app.context_processor
     def inject_user():

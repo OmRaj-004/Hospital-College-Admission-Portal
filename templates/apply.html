@@ -1,51 +1,78 @@
 {% extends "base.html" %}
-{% block title %}Apply — Admission Portal{% endblock %}
+{% block title %}Admission Application — Hospital College Admission Portal{% endblock %}
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6">
-  <div>
-    <h2 class="text-2xl font-bold text-slate-900">Admission Application</h2>
-    <p class="text-sm text-slate-600">Complete your application in 4 steps. You can save a draft or submit immediately.</p>
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-slate-200">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Admission Application</h2>
+      <p class="text-sm text-slate-600 mt-0.5">Complete all 4 steps below. Fields marked <span class="text-red-600 font-semibold">*</span> are mandatory.</p>
+    </div>
+    {% if draft %}
+    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium self-start">
+      <i data-lucide="save" class="w-3.5 h-3.5" aria-hidden="true"></i>
+      Resuming Draft #{{ draft.id }}
+    </span>
+    {% endif %}
   </div>
 
-  <!-- Progress Bar -->
-  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
-    <div class="flex items-center justify-between text-sm font-medium mb-2">
-      <span id="step-label" class="text-slate-700">Step 1: Personal Details</span>
-      <span id="step-counter" class="text-blue-600">1 / 4</span>
-    </div>
-    <div class="w-full bg-slate-200 rounded-full h-2">
-      <div id="step-progress" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 25%"></div>
-    </div>
+  <!-- 4-Step Visual Stepper -->
+  <nav aria-label="Application steps" class="bg-white rounded-lg border border-slate-200 p-4 sm:p-5">
+    <ol class="grid grid-cols-2 sm:grid-cols-4 gap-3" id="wizard-stepper">
+      {% set step_names = ['Personal Details', 'Academic Details', 'Course Selection', 'Review & Submit'] %}
+      {% for name in step_names %}
+      <li class="stepper-item flex items-center gap-2.5 p-2 rounded-lg border border-slate-200 bg-slate-50" data-step-indicator="{{ loop.index0 }}">
+        <span class="step-badge w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center shrink-0 bg-slate-200 text-slate-700">
+          {{ loop.index }}
+        </span>
+        <div class="min-w-0">
+          <p class="text-[11px] uppercase tracking-wider text-slate-500 font-semibold">Step {{ loop.index }}</p>
+          <p class="text-xs font-semibold text-slate-800 truncate">{{ name }}</p>
+        </div>
+      </li>
+      {% endfor %}
+    </ol>
+  </nav>
+
+  <!-- Inline Step Validation Alert -->
+  <div id="step-error-banner" class="hidden p-3.5 rounded-lg bg-red-50 border border-red-200 text-sm text-red-800 flex items-center gap-2.5" role="alert">
+    <i data-lucide="alert-circle" class="w-4 h-4 shrink-0 text-red-700" aria-hidden="true"></i>
+    <span id="step-error-text">Please complete all required fields in this step before continuing.</span>
   </div>
 
-  <form method="POST" action="{{ url_for('applicant.apply') }}" id="apply-form" class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-6">
+  <form method="POST" action="{{ url_for('applicant.apply') }}" id="apply-form" novalidate
+        class="bg-white rounded-lg border border-slate-200 p-6 sm:p-7 space-y-6">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}" />
+
     <!-- Step 1: Personal Details -->
-    <div class="wizard-step space-y-4" data-step="0" data-label="Step 1: Personal Details">
-      <h3 class="text-lg font-semibold text-slate-900">Personal Details</h3>
+    <section class="wizard-step space-y-5" data-step="0">
+      <div class="border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-semibold text-slate-900">Personal Details</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Provide your legal identity and contact details.</p>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Full Name</label>
+          <label for="full_name" class="block text-sm font-medium text-slate-700 mb-1">Full Name <span class="text-red-600">*</span></label>
           <input type="text" name="full_name" id="full_name" value="{{ personal.get('full_name', '') }}" required
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Email Address</label>
+          <label for="email" class="block text-sm font-medium text-slate-700 mb-1">Email Address <span class="text-red-600">*</span></label>
           <input type="email" name="email" id="email" value="{{ personal.get('email', '') }}" required
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
+          <label for="phone" class="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
           <input type="tel" name="phone" id="phone" value="{{ personal.get('phone', '') }}"
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="+91 9876543210" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" placeholder="+91 9876543210" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Date of Birth</label>
+          <label for="date_of_birth" class="block text-sm font-medium text-slate-700 mb-1">Date of Birth</label>
           <input type="date" name="date_of_birth" id="date_of_birth" value="{{ personal.get('date_of_birth', '') }}"
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 focus:border-blue-600 outline-none" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Gender</label>
-          <select name="gender" id="gender" class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">
+          <label for="gender" class="block text-sm font-medium text-slate-700 mb-1">Gender</label>
+          <select name="gender" id="gender" class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 outline-none">
             <option value="">Select gender</option>
             {% for g in ['Male', 'Female', 'Other'] %}
             <option value="{{ g }}" {% if personal.get('gender') == g %}selected{% endif %}>{{ g }}</option>
@@ -53,54 +80,62 @@
           </select>
         </div>
         <div class="md:col-span-2">
-          <label class="block text-sm font-medium text-slate-700 mb-1">Address</label>
+          <label for="address" class="block text-sm font-medium text-slate-700 mb-1">Residential Address</label>
           <textarea name="address" id="address" rows="3"
-                    class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none">{{ personal.get('address', '') }}</textarea>
+                    class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none">{{ personal.get('address', '') }}</textarea>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Step 2: Academic Details -->
-    <div class="wizard-step hidden space-y-4" data-step="1" data-label="Step 2: Academic Details">
-      <h3 class="text-lg font-semibold text-slate-900">Academic Details</h3>
+    <section class="wizard-step hidden space-y-5" data-step="1">
+      <div class="border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-semibold text-slate-900">Academic Details</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Your qualifying percentage is used for merit list scoring.</p>
+      </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">12th Grade / Qualifying Percentage (%)</label>
+          <label for="percentage" class="block text-sm font-medium text-slate-700 mb-1">12th Grade / Qualifying Percentage (%) <span class="text-red-600">*</span></label>
           <input type="number" step="0.01" min="0" max="100" name="percentage" id="percentage" value="{{ academic.get('percentage', '') }}" required
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="e.g. 85.50" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-blue-600 outline-none" placeholder="e.g. 85.50" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Board / School Name</label>
+          <label for="board_name" class="block text-sm font-medium text-slate-700 mb-1">Board / School Name</label>
           <input type="text" name="board_name" id="board_name" value="{{ academic.get('board_name', '') }}"
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Year of Passing</label>
+          <label for="year_of_passing" class="block text-sm font-medium text-slate-700 mb-1">Year of Passing</label>
           <input type="number" name="year_of_passing" id="year_of_passing" value="{{ academic.get('year_of_passing', '') }}"
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" placeholder="2025" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-blue-600 outline-none" placeholder="2025" />
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Entrance Exam Score (Optional)</label>
+          <label for="entrance_score" class="block text-sm font-medium text-slate-700 mb-1">Entrance Exam Score (Optional)</label>
           <input type="number" step="0.01" name="entrance_score" id="entrance_score" value="{{ academic.get('entrance_score', '') }}"
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm tabular-nums focus:ring-2 focus:ring-blue-600 outline-none" />
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Step 3: Course Selection -->
-    <div class="wizard-step hidden space-y-4" data-step="2" data-label="Step 3: Course Selection">
-      <h3 class="text-lg font-semibold text-slate-900">Course Selection</h3>
+    <section class="wizard-step hidden space-y-5" data-step="2">
+      <div class="border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-semibold text-slate-900">Course Selection</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Select your primary program (<span class="text-red-600 font-semibold">*</span> required to save draft or submit).</p>
+      </div>
       <div class="space-y-3">
         {% for course in courses %}
-        <label class="flex items-start gap-3 p-4 rounded-xl border border-slate-200 hover:border-blue-400 cursor-pointer">
-          <input type="radio" name="course_id" value="{{ course.id }}" class="mt-1"
+        <label class="flex items-start gap-3.5 p-4 rounded-lg border border-slate-200 hover:border-[#0F2942] cursor-pointer has-[:checked]:border-[#0F2942] has-[:checked]:bg-slate-50 transition">
+          <input type="radio" name="course_id" value="{{ course.id }}" class="mt-1 text-[#0F2942]"
                  {% if preferences.get('course_id') == course.id %}checked{% endif %} required />
           <div class="flex-1">
-            <div class="flex items-center justify-between">
-              <span class="font-semibold text-slate-900">{{ course.course_name }} ({{ course.course_code }})</span>
-              <span class="text-xs font-medium px-2 py-0.5 bg-blue-50 text-blue-700 rounded">{{ course.seat_capacity }} seats</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="font-semibold text-sm text-slate-900">{{ course.course_name }} <span class="font-mono text-xs text-slate-500">({{ course.course_code }})</span></span>
+              <span class="text-xs font-semibold px-2.5 py-0.5 bg-white border border-slate-200 text-slate-700 rounded tabular-nums">{{ course.seat_capacity }} seats</span>
             </div>
-            <p class="text-xs text-slate-600 mt-1">{{ course.eligibility_rule }}</p>
+            {% if course.eligibility_rule %}
+            <p class="text-xs text-slate-600 mt-1">Eligibility: {{ course.eligibility_rule }}</p>
+            {% endif %}
             {% if course.description %}
             <p class="text-xs text-slate-500 mt-0.5">{{ course.description }}</p>
             {% endif %}
@@ -110,42 +145,46 @@
       </div>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">Second Choice (Optional)</label>
+          <label for="second_choice" class="block text-sm font-medium text-slate-700 mb-1">Second Choice (Optional)</label>
           <input type="text" name="second_choice" id="second_choice" value="{{ preferences.get('second_choice', '') }}"
-                 class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none" />
+                 class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
         </div>
-        <div class="flex items-center gap-2 pt-6">
-          <input type="checkbox" name="hostel_required" id="hostel_required" {% if preferences.get('hostel_required') %}checked{% endif %} />
+        <div class="flex items-center gap-2.5 pt-6">
+          <input type="checkbox" name="hostel_required" id="hostel_required" class="rounded border-slate-300" {% if preferences.get('hostel_required') %}checked{% endif %} />
           <label for="hostel_required" class="text-sm text-slate-700">Hostel accommodation required</label>
         </div>
       </div>
-    </div>
+    </section>
 
     <!-- Step 4: Review & Submit -->
-    <div class="wizard-step hidden space-y-4" data-step="3" data-label="Step 4: Review & Submit">
-      <h3 class="text-lg font-semibold text-slate-900">Review & Submit</h3>
-      <p class="text-sm text-slate-600">
-        Please verify your details below. After saving or submitting, you can upload supporting documents (marksheet, ID proof, scorecard) on the Application Detail page.
-      </p>
-      <div id="review-summary" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-sm space-y-2"></div>
-    </div>
+    <section class="wizard-step hidden space-y-5" data-step="3">
+      <div class="border-b border-slate-200 pb-3">
+        <h3 class="text-lg font-semibold text-slate-900">Review &amp; Submit</h3>
+        <p class="text-xs text-slate-500 mt-0.5">Verify all details before submitting. Supporting documents (marksheet, ID proof, scorecard) are uploaded on the next screen.</p>
+      </div>
+      <div id="review-summary" class="grid grid-cols-1 sm:grid-cols-2 gap-4 p-5 rounded-lg bg-slate-50 border border-slate-200 text-sm"></div>
+      <div class="p-3.5 rounded-lg bg-blue-50 border border-blue-200 text-xs text-blue-900 flex items-start gap-2.5">
+        <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-blue-700" aria-hidden="true"></i>
+        <span><strong>Draft vs. Submit:</strong> Saving as a draft lets you return and edit later. Submitting sends your application for document verification and merit consideration.</span>
+      </div>
+    </section>
 
-    <!-- Navigation Buttons -->
-    <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-200">
+    <!-- Navigation Footer -->
+    <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-slate-200">
       <button type="button" id="prev-btn" class="hidden px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
-        Back
+        ← Previous
       </button>
-      <div class="flex items-center gap-3 ml-auto">
-        <button type="submit" name="action" value="draft"
+      <div class="flex flex-wrap items-center gap-2.5 ml-auto">
+        <button type="submit" name="action" value="draft" id="draft-btn"
                 class="px-4 py-2 border border-slate-300 rounded-lg text-sm font-medium text-slate-700 hover:bg-slate-50">
           Save Draft
         </button>
         <button type="button" id="next-btn"
-                class="px-5 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
-          Next
+                class="px-5 py-2 bg-[#0F2942] hover:bg-[#163A5C] text-white rounded-lg text-sm font-semibold">
+          Continue →
         </button>
         <button type="submit" name="action" value="submit" id="submit-btn"
-                class="hidden px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-medium">
+                class="hidden px-5 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-sm font-semibold">
           Submit Application
         </button>
       </div>
@@ -157,45 +196,113 @@
 {% block scripts %}
 <script>
   const steps = Array.from(document.querySelectorAll('.wizard-step'));
+  const indicators = Array.from(document.querySelectorAll('[data-step-indicator]'));
   const prevBtn = document.getElementById('prev-btn');
   const nextBtn = document.getElementById('next-btn');
   const submitBtn = document.getElementById('submit-btn');
-  const stepLabel = document.getElementById('step-label');
-  const stepCounter = document.getElementById('step-counter');
-  const stepProgress = document.getElementById('step-progress');
+  const draftBtn = document.getElementById('draft-btn');
+  const errorBanner = document.getElementById('step-error-banner');
+  const errorText = document.getElementById('step-error-text');
   const reviewSummary = document.getElementById('review-summary');
+  const applyForm = document.getElementById('apply-form');
   let current = 0;
+
+  function validateStep(stepIndex) {
+    errorBanner.classList.add('hidden');
+    const stepEl = steps[stepIndex];
+    const inputs = Array.from(stepEl.querySelectorAll('input, select, textarea'));
+    for (const input of inputs) {
+      if (!input.checkValidity()) {
+        input.focus();
+        errorText.textContent = input.validationMessage || 'Please complete all required fields in this step.';
+        errorBanner.classList.remove('hidden');
+        return false;
+      }
+    }
+    return true;
+  }
 
   function updateSummary() {
     const selectedCourse = document.querySelector('input[name="course_id"]:checked');
-    const courseLabel = selectedCourse ? selectedCourse.closest('label').querySelector('span').textContent : 'Not selected';
+    const courseLabel = selectedCourse ? selectedCourse.closest('label').querySelector('span').textContent.trim() : 'Not selected';
+    const hostel = document.getElementById('hostel_required').checked ? 'Yes' : 'No';
     reviewSummary.innerHTML = `
-      <div><strong>Name:</strong> ${document.getElementById('full_name').value || '-'}</div>
-      <div><strong>Email:</strong> ${document.getElementById('email').value || '-'}</div>
-      <div><strong>Phone:</strong> ${document.getElementById('phone').value || '-'}</div>
-      <div><strong>Percentage:</strong> ${document.getElementById('percentage').value || '-'}%</div>
-      <div><strong>Board / School:</strong> ${document.getElementById('board_name').value || '-'}</div>
-      <div><strong>Selected Course:</strong> ${courseLabel}</div>
+      <div><span class="text-slate-500 block text-xs">Full Name</span><strong class="text-slate-900">${document.getElementById('full_name').value || '-'}</strong></div>
+      <div><span class="text-slate-500 block text-xs">Email</span><strong class="text-slate-900">${document.getElementById('email').value || '-'}</strong></div>
+      <div><span class="text-slate-500 block text-xs">Phone</span><strong class="text-slate-900">${document.getElementById('phone').value || '-'}</strong></div>
+      <div><span class="text-slate-500 block text-xs">Date of Birth</span><strong class="text-slate-900">${document.getElementById('date_of_birth').value || '-'}</strong></div>
+      <div><span class="text-slate-500 block text-xs">Qualifying Percentage</span><strong class="text-slate-900 tabular-nums">${document.getElementById('percentage').value || '-'}%</strong></div>
+      <div><span class="text-slate-500 block text-xs">Board / School</span><strong class="text-slate-900">${document.getElementById('board_name').value || '-'}</strong></div>
+      <div><span class="text-slate-500 block text-xs">Selected Program</span><strong class="text-slate-900">${courseLabel}</strong></div>
+      <div><span class="text-slate-500 block text-xs">Hostel Required</span><strong class="text-slate-900">${hostel}</strong></div>
     `;
   }
 
   function renderStep() {
     steps.forEach((el, idx) => el.classList.toggle('hidden', idx !== current));
+    indicators.forEach((el, idx) => {
+      const badge = el.querySelector('.step-badge');
+      el.classList.remove('border-[#0F2942]', 'bg-white', 'border-teal-300', 'bg-teal-50/50', 'border-slate-200', 'bg-slate-50');
+      badge.classList.remove('bg-[#0F2942]', 'text-white', 'bg-teal-700', 'bg-slate-200', 'text-slate-700');
+      if (idx < current) {
+        el.classList.add('border-teal-300', 'bg-teal-50/50');
+        badge.classList.add('bg-teal-700', 'text-white');
+        badge.textContent = '✓';
+      } else if (idx === current) {
+        el.classList.add('border-[#0F2942]', 'bg-white');
+        badge.classList.add('bg-[#0F2942]', 'text-white');
+        badge.textContent = String(idx + 1);
+      } else {
+        el.classList.add('border-slate-200', 'bg-slate-50');
+        badge.classList.add('bg-slate-200', 'text-slate-700');
+        badge.textContent = String(idx + 1);
+      }
+    });
     prevBtn.classList.toggle('hidden', current === 0);
     nextBtn.classList.toggle('hidden', current === steps.length - 1);
     submitBtn.classList.toggle('hidden', current !== steps.length - 1);
-    stepLabel.textContent = steps[current].dataset.label;
-    stepCounter.textContent = `${current + 1} / ${steps.length}`;
-    stepProgress.style.width = `${((current + 1) / steps.length) * 100}%`;
     if (current === steps.length - 1) updateSummary();
   }
 
   prevBtn.addEventListener('click', () => {
+    errorBanner.classList.add('hidden');
     if (current > 0) { current--; renderStep(); }
   });
+
   nextBtn.addEventListener('click', () => {
-    if (current < steps.length - 1) { current++; renderStep(); }
+    if (validateStep(current) && current < steps.length - 1) {
+      current++;
+      renderStep();
+    }
   });
+
+  draftBtn.addEventListener('click', (e) => {
+    const selectedCourse = document.querySelector('input[name="course_id"]:checked');
+    if (!selectedCourse) {
+      e.preventDefault();
+      current = 2;
+      renderStep();
+      errorText.textContent = 'Please select a primary course in Step 3 before saving a draft.';
+      errorBanner.classList.remove('hidden');
+    }
+  });
+
+  submitBtn.addEventListener('click', (e) => {
+    for (let i = 0; i < steps.length - 1; i++) {
+      if (!validateStep(i)) {
+        e.preventDefault();
+        current = i;
+        renderStep();
+        return;
+      }
+    }
+  });
+
+  applyForm.addEventListener('submit', () => {
+    submitBtn.disabled = true;
+    draftBtn.disabled = true;
+  });
+
   renderStep();
 </script>
 {% endblock %}

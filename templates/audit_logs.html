@@ -1,41 +1,68 @@
 {% extends "base.html" %}
-{% block title %}Audit Logs — Admission Portal{% endblock %}
+{% from "_macros.html" import empty_state %}
+{% block title %}Audit Logs — Hospital College Admission Portal{% endblock %}
 {% block content %}
 <div class="space-y-6">
-  <div>
-    <h2 class="text-2xl font-bold text-slate-900">Audit Logs</h2>
-    <p class="text-sm text-slate-600">Recent administrative and user actions recorded in the system.</p>
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-slate-200">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Audit Logs</h2>
+      <p class="text-sm text-slate-600 mt-0.5">Traceable record of user and administrative actions (latest 100 entries).</p>
+    </div>
+    <div class="w-full sm:w-72">
+      <label for="audit-search" class="sr-only">Filter audit logs</label>
+      <input id="audit-search" type="text" placeholder="Filter by actor, action, or details..."
+             class="w-full px-3.5 py-2 border border-slate-300 rounded-lg text-sm bg-white focus:ring-2 focus:ring-blue-600 outline-none" />
+    </div>
   </div>
 
-  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+  <div class="bg-white rounded-lg border border-slate-200 overflow-hidden">
+    {% if logs %}
     <div class="overflow-x-auto">
-      <table class="w-full text-sm text-left">
-        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+      <table class="w-full text-sm text-left" id="audit-table">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase border-b border-slate-200">
           <tr>
-            <th class="px-5 py-3">Timestamp</th>
-            <th class="px-5 py-3">Actor</th>
-            <th class="px-5 py-3">Action</th>
-            <th class="px-5 py-3">Record</th>
-            <th class="px-5 py-3">Details</th>
+            <th class="px-5 py-3 font-semibold">Timestamp</th>
+            <th class="px-5 py-3 font-semibold">Actor</th>
+            <th class="px-5 py-3 font-semibold">Action</th>
+            <th class="px-5 py-3 font-semibold">Record</th>
+            <th class="px-5 py-3 font-semibold">Details</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-slate-200">
           {% for log in logs %}
-          <tr>
-            <td class="px-5 py-3 text-xs text-slate-500">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '-' }}</td>
-            <td class="px-5 py-3">{{ log.actor_name or 'System' }}</td>
-            <td class="px-5 py-3 font-mono text-xs">{{ log.action }}</td>
-            <td class="px-5 py-3 text-xs">{{ log.record_type }} #{{ log.record_id or '-' }}</td>
-            <td class="px-5 py-3 text-slate-600">{{ log.details }}</td>
-          </tr>
-          {% else %}
-          <tr>
-            <td colspan="5" class="px-5 py-8 text-center text-slate-500">No audit logs recorded yet.</td>
+          <tr class="hover:bg-slate-50 audit-row">
+            <td class="px-5 py-3 text-xs text-slate-500 tabular-nums whitespace-nowrap">{{ log.created_at.strftime('%Y-%m-%d %H:%M:%S') if log.created_at else '—' }}</td>
+            <td class="px-5 py-3 font-medium text-slate-800">{{ log.actor_name or 'System' }}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200 font-mono text-[11px] text-slate-700">
+                {{ log.action }}
+              </span>
+            </td>
+            <td class="px-5 py-3 text-xs text-slate-600 tabular-nums">{{ log.record_type }} #{{ log.record_id or '—' }}</td>
+            <td class="px-5 py-3 text-slate-600 text-xs">{{ log.details }}</td>
           </tr>
           {% endfor %}
         </tbody>
       </table>
     </div>
+    {% else %}
+      {{ empty_state('shield-check', 'No audit logs recorded yet', 'System and administrative actions will appear here.') }}
+    {% endif %}
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const auditSearch = document.getElementById('audit-search');
+  const auditRows = Array.from(document.querySelectorAll('.audit-row'));
+  if (auditSearch) {
+    auditSearch.addEventListener('input', () => {
+      const q = auditSearch.value.trim().toLowerCase();
+      auditRows.forEach((row) => {
+        row.classList.toggle('hidden', q !== '' && !row.textContent.toLowerCase().includes(q));
+      });
+    });
+  }
+</script>
 {% endblock %}
