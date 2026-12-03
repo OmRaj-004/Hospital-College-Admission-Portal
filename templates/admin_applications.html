@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}All Applications — Admission Portal{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold text-slate-900">All Applications</h2>
+    <p class="text-sm text-slate-600">Filter, review, and update applicant admission statuses.</p>
+  </div>
+
+  <form method="GET" action="{{ url_for('admin.applications') }}" class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex flex-wrap gap-3 items-end">
+    <div class="flex-1 min-w-[200px]">
+      <label class="block text-xs font-medium text-slate-600 mb-1">Search</label>
+      <input type="text" name="search" value="{{ search }}" placeholder="Name, email, or application ID..."
+             class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Course</label>
+      <select name="course_id" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+        <option value="">All Courses</option>
+        {% for c in courses %}
+        <option value="{{ c.id }}" {% if course_filter == c.id|string %}selected{% endif %}>{{ c.course_name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-xs font-medium text-slate-600 mb-1">Status</label>
+      <select name="status" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+        <option value="">All Statuses</option>
+        {% for st in ['draft', 'submitted', 'under_verification', 'verified', 'rejected', 'selected', 'waiting', 'admitted'] %}
+        <option value="{{ st }}" {% if status_filter == st %}selected{% endif %}>{{ st.replace('_', ' ').title() }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">Filter</button>
+    <a href="{{ url_for('admin.applications') }}" class="px-3 py-2 border border-slate-300 rounded-lg text-sm text-slate-600 hover:bg-slate-50">Reset</a>
+  </form>
+
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+          <tr>
+            <th class="px-5 py-3">ID</th>
+            <th class="px-5 py-3">Applicant</th>
+            <th class="px-5 py-3">Course</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3">Submitted</th>
+            <th class="px-5 py-3">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for app in applications %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-5 py-3 font-medium">#{{ app.id }}</td>
+            <td class="px-5 py-3">
+              <div class="font-medium text-slate-900">{{ app.applicant_name }}</div>
+              <div class="text-xs text-slate-500">{{ app.applicant_email }}</div>
+            </td>
+            <td class="px-5 py-3">{{ app.course_name }} ({{ app.course_code }})</td>
+            <td class="px-5 py-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-800">
+                {{ app.status.replace('_', ' ').title() }}
+              </span>
+            </td>
+            <td class="px-5 py-3 text-slate-500">
+              {{ app.submitted_at.strftime('%Y-%m-%d') if app.submitted_at else 'Draft' }}
+            </td>
+            <td class="px-5 py-3">
+              <a href="{{ url_for('applicant.application_detail', app_id=app.id) }}" class="text-blue-600 hover:underline font-medium">
+                Review
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="px-5 py-8 text-center text-slate-500">No applications match your filters.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

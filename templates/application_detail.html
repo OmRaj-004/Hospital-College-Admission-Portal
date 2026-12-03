@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Application #{{ application.id }} — Admission Portal{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">Application #{{ application.id }}</h2>
+      <p class="text-sm text-slate-600">{{ application.course_name }} ({{ application.course_code }})</p>
+    </div>
+    <span class="px-3 py-1.5 rounded-full text-xs font-semibold bg-blue-100 text-blue-800 uppercase self-start">
+      {{ application.status.replace('_', ' ') }}
+    </span>
+  </div>
+
+  {% if current_user.role in ('admin', 'verification_staff') %}
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm">
+    <form method="POST" action="{{ url_for('admin.update_application_status', app_id=application.id) }}" class="flex flex-wrap items-center gap-3">
+      <input type="hidden" name="next" value="{{ url_for('applicant.application_detail', app_id=application.id) }}" />
+      <label class="text-sm font-medium text-slate-700">Update Application Status:</label>
+      <select name="status" class="px-3 py-2 border border-slate-300 rounded-lg text-sm">
+        {% for st in ['submitted', 'under_verification', 'verified', 'rejected', 'selected', 'waiting', 'admitted'] %}
+        <option value="{{ st }}" {% if application.status == st %}selected{% endif %}>{{ st.replace('_', ' ').title() }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+        Save Status
+      </button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <!-- Personal Details -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-sm">
+      <h3 class="font-semibold text-slate-900 text-base mb-3">Personal Details</h3>
+      <p><span class="text-slate-500">Name:</span> {{ personal.get('full_name') or application.applicant_name }}</p>
+      <p><span class="text-slate-500">Email:</span> {{ personal.get('email') or application.applicant_email }}</p>
+      <p><span class="text-slate-500">Phone:</span> {{ personal.get('phone') or '-' }}</p>
+      <p><span class="text-slate-500">Date of Birth:</span> {{ personal.get('date_of_birth') or '-' }}</p>
+      <p><span class="text-slate-500">Gender:</span> {{ personal.get('gender') or '-' }}</p>
+      <p><span class="text-slate-500">Address:</span> {{ personal.get('address') or '-' }}</p>
+    </div>
+
+    <!-- Academic Details -->
+    <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-2 text-sm">
+      <h3 class="font-semibold text-slate-900 text-base mb-3">Academic & Course Details</h3>
+      <p><span class="text-slate-500">Qualifying Percentage:</span> {{ academic.get('percentage') or '-' }}%</p>
+      <p><span class="text-slate-500">Board / School:</span> {{ academic.get('board_name') or '-' }}</p>
+      <p><span class="text-slate-500">Year of Passing:</span> {{ academic.get('year_of_passing') or '-' }}</p>
+      <p><span class="text-slate-500">Entrance Score:</span> {{ academic.get('entrance_score') or '-' }}</p>
+      <p><span class="text-slate-500">Second Choice:</span> {{ preferences.get('second_choice') or '-' }}</p>
+      <p><span class="text-slate-500">Hostel Required:</span> {{ 'Yes' if preferences.get('hostel_required') else 'No' }}</p>
+    </div>
+  </div>
+
+  <!-- Documents Section -->
+  <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm space-y-5">
+    <h3 class="font-semibold text-slate-900 text-base">Supporting Documents</h3>
+
+    {% if current_user.role == 'applicant' %}
+    <form method="POST" action="{{ url_for('documents.upload_document', app_id=application.id) }}" enctype="multipart/form-data"
+          class="flex flex-wrap items-end gap-3 p-4 bg-slate-50 rounded-lg border border-slate-200">
+      <div>
+        <label class="block text-xs font-medium text-slate-700 mb-1">Document Type</label>
+        <select name="document_type" required class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+          <option value="marksheet">12th Marksheet</option>
+          <option value="id_proof">Government ID Proof</option>
+          <option value="entrance_scorecard">Entrance Scorecard</option>
+          <option value="transfer_certificate">Transfer Certificate</option>
+        </select>
+      </div>
+      <div class="flex-1 min-w-[200px]">
+        <label class="block text-xs font-medium text-slate-700 mb-1">File (PDF, PNG, JPG — max 5 MB)</label>
+        <input type="file" name="document" accept=".pdf,.png,.jpg,.jpeg" required
+               class="w-full text-sm text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-blue-50 file:text-blue-700" />
+      </div>
+      <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+        Upload Document
+      </button>
+    </form>
+    {% endif %}
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+          <tr>
+            <th class="px-4 py-2.5">Type</th>
+            <th class="px-4 py-2.5">File</th>
+            <th class="px-4 py-2.5">Status</th>
+            <th class="px-4 py-2.5">Remarks</th>
+            <th class="px-4 py-2.5">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for doc in documents %}
+          <tr>
+            <td class="px-4 py-3 font-medium">{{ doc.document_type.replace('_', ' ').title() }}</td>
+            <td class="px-4 py-3">{{ doc.original_filename }}</td>
+            <td class="px-4 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium
+                {% if doc.verification_status == 'approved' %}bg-emerald-100 text-emerald-800
+                {% elif doc.verification_status == 'rejected' %}bg-red-100 text-red-800
+                {% else %}bg-amber-100 text-amber-800{% endif %}">
+                {{ doc.verification_status.replace('_', ' ').title() }}
+              </span>
+            </td>
+            <td class="px-4 py-3 text-slate-500">{{ doc.rejection_reason or '-' }}</td>
+            <td class="px-4 py-3 flex flex-wrap items-center gap-2">
+              <a href="{{ url_for('documents.download_document', doc_id=doc.id) }}" class="text-blue-600 hover:underline text-xs font-medium">
+                Download
+              </a>
+              {% if current_user.role in ('admin', 'verification_staff') %}
+              <form method="POST" action="{{ url_for('documents.verify_document', doc_id=doc.id) }}" class="inline-flex items-center gap-1">
+                <input type="hidden" name="next" value="{{ url_for('applicant.application_detail', app_id=application.id) }}" />
+                <button type="submit" name="verification_status" value="approved"
+                        class="px-2 py-1 bg-emerald-600 text-white rounded text-xs">Approve</button>
+                <button type="submit" name="verification_status" value="rejected"
+                        class="px-2 py-1 bg-red-600 text-white rounded text-xs">Reject</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-4 py-6 text-center text-slate-500">No documents uploaded yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

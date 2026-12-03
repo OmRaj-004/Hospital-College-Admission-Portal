@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Merit Lists — Admission Portal{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">Merit Lists & Seat Allocation</h2>
+      <p class="text-sm text-slate-600">Rank eligible applicants by score, break ties by submission time, and allocate seats.</p>
+    </div>
+  </div>
+
+  <!-- Course selector & Generate -->
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm flex flex-wrap items-end justify-between gap-4">
+    <form method="GET" action="{{ url_for('admin.merit') }}" class="flex items-end gap-3">
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Select Course</label>
+        <select name="course_id" onchange="this.form.submit()" class="px-3 py-2 border border-slate-300 rounded-lg text-sm bg-white">
+          {% for c in courses %}
+          <option value="{{ c.id }}" {% if selected_course_id == c.id %}selected{% endif %}>
+            {{ c.course_name }} ({{ c.seat_capacity }} seats)
+          </option>
+          {% endfor %}
+        </select>
+      </div>
+    </form>
+
+    {% if current_user.role == 'admin' and selected_course_id %}
+    <form method="POST" action="{{ url_for('admin.generate_merit_list') }}" class="flex items-end gap-3">
+      <input type="hidden" name="course_id" value="{{ selected_course_id }}" />
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Round</label>
+        <input type="number" name="round" value="1" min="1" class="w-20 px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+      </div>
+      <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+        Generate Merit List
+      </button>
+    </form>
+    {% endif %}
+  </div>
+
+  {% if merit_lists %}
+  <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div class="flex flex-wrap gap-2">
+        {% for ml in merit_lists %}
+        <a href="{{ url_for('admin.merit', course_id=selected_course_id, list_id=ml.id) }}"
+           class="px-3 py-1.5 rounded-lg text-xs font-medium border
+           {% if selected_list_id == ml.id %}bg-blue-600 text-white border-blue-600{% else %}bg-slate-50 text-slate-700 border-slate-200{% endif %}">
+          Round {{ ml.round }} (#{{ ml.id }}) — {{ ml.status.title() }}
+        </a>
+        {% endfor %}
+      </div>
+
+      {% if current_user.role == 'admin' and selected_list_id %}
+      <form method="POST" action="{{ url_for('admin.publish_merit_list', list_id=selected_list_id) }}" class="inline">
+        <input type="hidden" name="course_id" value="{{ selected_course_id }}" />
+        <input type="hidden" name="status" value="final" />
+        <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-medium">
+          Publish as Final
+        </button>
+      </form>
+      {% endif %}
+    </div>
+
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+          <tr>
+            <th class="px-4 py-2.5">Rank</th>
+            <th class="px-4 py-2.5">Applicant</th>
+            <th class="px-4 py-2.5">Application</th>
+            <th class="px-4 py-2.5">Score</th>
+            <th class="px-4 py-2.5">Allocation</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for entry in entries %}
+          <tr>
+            <td class="px-4 py-3 font-bold">#{{ entry.rank }}</td>
+            <td class="px-4 py-3">
+              <div class="font-medium text-slate-900">{{ entry.applicant_name }}</div>
+              <div class="text-xs text-slate-500">{{ entry.applicant_email }}</div>
+            </td>
+            <td class="px-4 py-3">
+              <a href="{{ url_for('applicant.application_detail', app_id=entry.application_id) }}" class="text-blue-600 hover:underline">
+                #{{ entry.application_id }}
+              </a>
+            </td>
+            <td class="px-4 py-3 font-medium">{{ entry.score }}%</td>
+            <td class="px-4 py-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-medium
+                {% if entry.allocation_status == 'selected' %}bg-emerald-100 text-emerald-800
+                {% else %}bg-amber-100 text-amber-800{% endif %}">
+                {{ entry.allocation_status.title() }}
+              </span>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-4 py-6 text-center text-slate-500">No entries in this merit list.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% else %}
+  <div class="bg-white rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+    No merit lists generated for this course yet.
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Manage Courses — Admission Portal{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div>
+    <h2 class="text-2xl font-bold text-slate-900">Manage Courses</h2>
+    <p class="text-sm text-slate-600">Create, update, or remove academic programs and seat capacities.</p>
+  </div>
+
+  <!-- Create Course Form -->
+  <div class="bg-white rounded-xl border border-slate-200 p-6 shadow-sm">
+    <h3 class="font-semibold text-slate-900 mb-4">Add New Course</h3>
+    <form method="POST" action="{{ url_for('admin.courses') }}" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <input type="hidden" name="action" value="create" />
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Course Name</label>
+        <input type="text" name="course_name" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Course Code</label>
+        <input type="text" name="course_code" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" placeholder="e.g. MBBS-101" />
+      </div>
+      <div>
+        <label class="block text-xs font-medium text-slate-600 mb-1">Seat Capacity</label>
+        <input type="number" name="seat_capacity" min="1" required class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" value="50" />
+      </div>
+      <div class="md:col-span-2">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Eligibility Rule</label>
+        <input type="text" name="eligibility_rule" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm" />
+      </div>
+      <div class="flex items-center gap-2 pt-5">
+        <input type="checkbox" name="is_active" id="new_active" checked />
+        <label for="new_active" class="text-sm text-slate-700">Active</label>
+      </div>
+      <div class="md:col-span-3">
+        <label class="block text-xs font-medium text-slate-600 mb-1">Description</label>
+        <textarea name="description" rows="2" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-sm"></textarea>
+      </div>
+      <div>
+        <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-sm font-medium">
+          Create Course
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Existing Courses -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+          <tr>
+            <th class="px-5 py-3">Course</th>
+            <th class="px-5 py-3">Code</th>
+            <th class="px-5 py-3">Seats</th>
+            <th class="px-5 py-3">Applications</th>
+            <th class="px-5 py-3">Status</th>
+            <th class="px-5 py-3">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for c in courses %}
+          <tr>
+            <td class="px-5 py-3">
+              <div class="font-medium text-slate-900">{{ c.course_name }}</div>
+              <div class="text-xs text-slate-500">{{ c.eligibility_rule or '-' }}</div>
+            </td>
+            <td class="px-5 py-3 font-mono text-xs">{{ c.course_code }}</td>
+            <td class="px-5 py-3">{{ c.seat_capacity }}</td>
+            <td class="px-5 py-3">{{ c.application_count }}</td>
+            <td class="px-5 py-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-medium {% if c.is_active %}bg-emerald-100 text-emerald-800{% else %}bg-slate-100 text-slate-600{% endif %}">
+                {{ 'Active' if c.is_active else 'Inactive' }}
+              </span>
+            </td>
+            <td class="px-5 py-3">
+              <form method="POST" action="{{ url_for('admin.courses') }}" onsubmit="return confirm('Delete this course?');" class="inline">
+                <input type="hidden" name="action" value="delete" />
+                <input type="hidden" name="course_id" value="{{ c.id }}" />
+                <button type="submit" class="text-red-600 hover:underline text-xs font-medium">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="6" class="px-5 py-8 text-center text-slate-500">No courses found.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

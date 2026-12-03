@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Admission Portal{% endblock %}
+{% block content %}
+<div class="space-y-6">
+  <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-slate-900">Dashboard</h2>
+      <p class="text-sm text-slate-600">Welcome back, {{ current_user.name }}.</p>
+    </div>
+    {% if current_user.role == 'applicant' %}
+    <a href="{{ url_for('applicant.apply') }}"
+       class="inline-flex items-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg transition">
+      <i data-lucide="file-plus" class="w-4 h-4"></i>
+      <span>New Application</span>
+    </a>
+    {% endif %}
+  </div>
+
+  {% if current_user.role in ('admin', 'verification_staff') %}
+  <!-- Admin / Staff Stats -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <p class="text-xs font-medium text-slate-500 uppercase">Total Applications</p>
+      <p class="text-3xl font-bold text-slate-900 mt-1">{{ stats.total_applications }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <p class="text-xs font-medium text-slate-500 uppercase">Pending Verification</p>
+      <p class="text-3xl font-bold text-amber-600 mt-1">{{ stats.pending_verification }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <p class="text-xs font-medium text-slate-500 uppercase">Pending Documents</p>
+      <p class="text-3xl font-bold text-blue-600 mt-1">{{ stats.pending_documents }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <p class="text-xs font-medium text-slate-500 uppercase">Verified Applications</p>
+      <p class="text-3xl font-bold text-emerald-600 mt-1">{{ stats.verified }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <p class="text-xs font-medium text-slate-500 uppercase">Selected (Merit)</p>
+      <p class="text-3xl font-bold text-indigo-600 mt-1">{{ stats.selected }}</p>
+    </div>
+    <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm">
+      <p class="text-xs font-medium text-slate-500 uppercase">Rejected</p>
+      <p class="text-3xl font-bold text-red-600 mt-1">{{ stats.rejected }}</p>
+    </div>
+  </div>
+
+  <!-- Recent Applications -->
+  <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+      <h3 class="font-semibold text-slate-900">Recent Applications</h3>
+      <a href="{{ url_for('admin.applications') }}" class="text-sm text-blue-600 hover:underline">View all</a>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm text-left">
+        <thead class="bg-slate-50 text-slate-600 text-xs uppercase">
+          <tr>
+            <th class="px-6 py-3">ID</th>
+            <th class="px-6 py-3">Applicant</th>
+            <th class="px-6 py-3">Course</th>
+            <th class="px-6 py-3">Status</th>
+            <th class="px-6 py-3">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-200">
+          {% for app in recent_applications %}
+          <tr class="hover:bg-slate-50">
+            <td class="px-6 py-3 font-medium">#{{ app.id }}</td>
+            <td class="px-6 py-3">{{ app.applicant_name }}</td>
+            <td class="px-6 py-3">{{ app.course_name }} ({{ app.course_code }})</td>
+            <td class="px-6 py-3">
+              <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-slate-100 text-slate-700">
+                {{ app.status.replace('_', ' ').title() }}
+              </span>
+            </td>
+            <td class="px-6 py-3">
+              <a href="{{ url_for('applicant.application_detail', app_id=app.id) }}" class="text-blue-600 hover:underline">
+                Review
+              </a>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="5" class="px-6 py-8 text-center text-slate-500">No applications yet.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% else %}
+  <!-- Applicant Dashboard -->
+  <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      <h3 class="font-semibold text-slate-900 mb-4">My Applications</h3>
+      {% if my_apps %}
+      <div class="space-y-3">
+        {% for app in my_apps %}
+        <a href="{{ url_for('applicant.application_detail', app_id=app.id) }}"
+           class="block p-4 rounded-lg border border-slate-200 hover:border-blue-400 transition">
+          <div class="flex items-center justify-between">
+            <div>
+              <p class="font-medium text-slate-900">{{ app.course_name }}</p>
+              <p class="text-xs text-slate-500">{{ app.course_code }} • Application #{{ app.id }}</p>
+            </div>
+            <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-blue-50 text-blue-700">
+              {{ app.status.replace('_', ' ').title() }}
+            </span>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-sm text-slate-500 mb-4">You haven't started an application yet.</p>
+      <a href="{{ url_for('applicant.apply') }}" class="text-sm text-blue-600 hover:underline font-medium">
+        Start your application →
+      </a>
+      {% endif %}
+    </div>
+
+    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
+      <h3 class="font-semibold text-slate-900 mb-4">Available Courses</h3>
+      <div class="space-y-3">
+        {% for c in courses %}
+        <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+          <div class="flex items-center justify-between">
+            <p class="font-medium text-slate-900">{{ c.course_name }}</p>
+            <span class="text-xs font-semibold text-slate-600">{{ c.seat_capacity }} seats</span>
+          </div>
+          <p class="text-xs text-slate-500 mt-1">{{ c.course_code }} — {{ c.eligibility_rule }}</p>
+        </div>
+        {% else %}
+        <p class="text-sm text-slate-500">No active courses available.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
